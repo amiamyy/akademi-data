@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Akademi Data BPS{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <!-- Header -->
+    <div class="mb-5">
+        <h1 class="mb-2">
+            <i class="fas fa-tachometer-alt text-primary me-2"></i>Dashboard
+        </h1>
+        <p class="text-muted">Selamat datang kembali, {{ current_user.name }}!</p>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-5 g-4">
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h6 class="mb-3">
+                    <i class="fas fa-graduation-cap me-2"></i>Kursus Aktif
+                </h6>
+                <div class="stat-number">{{ enrollments|length }}</div>
+                <small class="text-muted">kursus yang sedang Anda pelajari</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h6 class="mb-3">
+                    <i class="fas fa-clock me-2"></i>Waktu Belajar
+                </h6>
+                <div class="stat-number">{{ user_learning_time }}h</div>
+                <small class="text-muted">total waktu pembelajaran</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h6 class="mb-3">
+                    <i class="fas fa-certificate me-2"></i>Sertifikat
+                </h6>
+                <div class="stat-number">{{ certificates|length }}</div>
+                <small class="text-muted">kursus telah diselesaikan</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h6 class="mb-3">
+                    <i class="fas fa-trophy me-2"></i>Badges
+                </h6>
+                <div class="stat-number">{{ badges|length }}</div>
+                <small class="text-muted">achievements yang dikumpulkan</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Active Courses -->
+        <div class="col-lg-8">
+            <div class="dashboard-card">
+                <h5 class="mb-4">
+                    <i class="fas fa-book me-2"></i>Kursus Aktif Saya
+                </h5>
+
+                {% if enrollments %}
+                    {% for enrollment in enrollments %}
+                    <div class="enrollment-item">
+                        <div class="enrollment-thumbnail">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div class="enrollment-info flex-grow-1">
+                            <h6 class="mb-1">{{ enrollment.course.title }}</h6>
+                            <p class="mb-2">
+                                <small>
+                                    {% if enrollment.status == 'completed' %}
+                                        <span class="badge bg-success">Selesai</span>
+                                    {% elif enrollment.status == 'active' %}
+                                        <span class="badge bg-primary">Aktif</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Ditunda</span>
+                                    {% endif %}
+                                </small>
+                            </p>
+                            <div class="progress mb-2">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: {{ enrollment.progress_percentage }}%"
+                                     aria-valuenow="{{ enrollment.progress_percentage }}" aria-valuemin="0"
+                                     aria-valuemax="100">
+                                    {{ enrollment.progress_percentage }}%
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                Dimulai: {{ enrollment.enrolled_at.strftime('%d %b %Y') }}
+                            </small>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('course_detail', slug=enrollment.course.slug) }}"
+                               class="btn btn-sm btn-outline-primary">Lanjutkan</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Anda belum mendaftar di kursus manapun.
+                        <a href="{{ url_for('courses') }}" class="alert-link">Jelajahi kursus sekarang</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="col-lg-4">
+            <div class="dashboard-card">
+                <h5 class="mb-4">
+                    <i class="fas fa-award me-2"></i>Achievements
+                </h5>
+
+                {% if badges %}
+                    <div class="d-flex flex-wrap gap-3">
+                        {% for badge_rel in badges %}
+                            <div class="text-center">
+                                <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                                    <i class="fas fa-medal text-warning"></i>
+                                </div>
+                                <small class="d-block fw-bold">{{ badge_rel.badge.name }}</small>
+                                <small class="text-muted">{{ badge_rel.earned_at.strftime('%d %b %Y') }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Mulai pelajari kursus untuk membuka achievements!
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Certificates -->
+            <div class="dashboard-card mt-4">
+                <h5 class="mb-4">
+                    <i class="fas fa-certificate me-2"></i>Sertifikat
+                </h5>
+
+                {% if certificates %}
+                    <div class="list-group list-group-flush">
+                        {% for cert in certificates %}
+                        <a href="#" class="list-group-item list-group-item-action border-0">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">{{ cert.course.title }}</h6>
+                                    <small class="text-muted">{{ cert.issued_at.strftime('%d %b %Y') }}</small>
+                                </div>
+                                <i class="fas fa-download text-primary"></i>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Selesaikan kursus untuk mendapatkan sertifikat</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="dashboard-card">
+                <h5 class="mb-4">
+                    <i class="fas fa-history me-2"></i>Aktivitas Terbaru
+                </h5>
+
+                {% if recent_activity %}
+                    <div class="list-group list-group-flush">
+                        {% for activity in recent_activity %}
+                        <div class="list-group-item border-0 py-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">
+                                        {% if activity.action == 'login' %}
+                                            <i class="fas fa-sign-in-alt text-primary me-2"></i>Login
+                                        {% elif activity.action == 'enroll' %}
+                                            <i class="fas fa-book-open text-success me-2"></i>Mendaftar kursus
+                                        {% elif activity.action == 'complete_lesson' %}
+                                            <i class="fas fa-check-circle text-info me-2"></i>Menyelesaikan pelajaran
+                                        {% else %}
+                                            <i class="fas fa-history text-secondary me-2"></i>{{ activity.action }}
+                                        {% endif %}
+                                    </h6>
+                                    <small class="text-muted">{{ activity.description or activity.action }}</small>
+                                </div>
+                                <small class="text-muted">
+                                    {{ activity.created_at.strftime('%d %b %Y, %H:%M') }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Tidak ada aktivitas terbaru</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

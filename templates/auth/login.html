@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Akademi Data BPS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-lg" style="border-radius: 1rem;">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h2 class="mb-0">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </h2>
+                </div>
+                <div class="card-body p-5">
+                    <form method="POST" novalidate>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control form-control-lg" id="username" name="username"
+                                   placeholder="Masukkan username" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control form-control-lg" id="password" name="password"
+                                   placeholder="Masukkan password" required>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                            <label class="form-check-label" for="remember">
+                                Ingat saya
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <p class="text-center text-muted mb-0">
+                        Belum memiliki akun?
+                        <a href="{{ url_for('register') }}" class="text-primary fw-bold">Daftar di sini</a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 p-4 bg-light rounded">
+                <h6 class="mb-3"><i class="fas fa-info-circle text-primary me-2"></i>Demo Account</h6>
+                <p class="mb-2"><strong>Username:</strong> student</p>
+                <p class="mb-0"><strong>Password:</strong> password123</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

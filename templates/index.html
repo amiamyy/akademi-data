@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}Beranda - Akademi Data BPS{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero">
+    <div class="hero-content">
+        <h1>Pelajari Data Science dengan Expert</h1>
+        <p>Platform pembelajaran online terpercaya untuk meningkatkan skill data science Anda</p>
+        <div class="mt-4">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg me-3">
+                    <i class="fas fa-tachometer-alt me-2"></i>Lihat Dashboard
+                </a>
+            {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-light btn-lg me-3">
+                    <i class="fas fa-rocket me-2"></i>Mulai Belajar Sekarang
+                </a>
+            {% endif %}
+            <a href="{{ url_for('courses') }}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-book me-2"></i>Jelajahi Kursus
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<section class="py-5 bg-light">
+    <div class="container-fluid">
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_courses }}</div>
+                    <div class="stat-label">Kursus Tersedia</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_users }}</div>
+                    <div class="stat-label">Siswa Aktif</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.total_enrollments }}</div>
+                    <div class="stat-label">Total Pendaftaran</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Courses -->
+<section class="py-5">
+    <div class="container-fluid">
+        <div class="mb-5">
+            <h2 class="mb-2">Kursus Unggulan</h2>
+            <p class="text-muted">Pilih dari kursus terpopuler kami dan tingkatkan skill Anda</p>
+        </div>
+
+        <div class="row g-4">
+            {% for course in featured_courses %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card course-card h-100">
+                    <div class="course-thumbnail">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="course-info">
+                        <div class="badge badge-primary">{{ course.level or 'Pemula' }}</div>
+                        <h5 class="course-title">{{ course.title }}</h5>
+                        <p class="text-muted" style="font-size: 0.9rem; line-height: 1.4;">
+                            {{ course.short_description[:100] }}...
+                        </p>
+
+                        <div class="course-meta">
+                            <span>
+                                <i class="fas fa-users"></i>
+                                {{ course.total_enrollments }} siswa
+                            </span>
+                            <span>
+                                <i class="fas fa-clock"></i>
+                                {{ course.duration_hours or '0' }} jam
+                            </span>
+                        </div>
+
+                        {% if course.average_rating > 0 %}
+                        <div class="course-rating">
+                            {% for i in range(5) %}
+                                {% if i < course.average_rating %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                            <small>({{ course.total_reviews }} reviews)</small>
+                        </div>
+                        {% endif %}
+
+                        <div class="course-footer">
+                            {% if course.price > 0 %}
+                                <div class="course-price">Rp {{ "{:,.0f}".format(course.price) }}</div>
+                            {% else %}
+                                <div class="course-price" style="color: #198754;">Gratis</div>
+                            {% endif %}
+                            <a href="{{ url_for('course_detail', slug=course.slug) }}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{{ url_for('courses') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-arrow-right me-2"></i>Lihat Semua Kursus
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-5 bg-light">
+    <div class="container-fluid">
+        <div class="mb-5">
+            <h2 class="mb-2">Kategori Pembelajaran</h2>
+            <p class="text-muted">Temukan kursus berdasarkan topik yang Anda minati</p>
+        </div>
+
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card p-4 text-center" style="border-left: 4px solid #0d6efd;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem; color: #0d6efd;">
+                        <i class="fas fa-{{ category.icon or 'book' }}"></i>
+                    </div>
+                    <h5>{{ category.name }}</h5>
+                    <p class="text-muted mb-3">{{ category.description }}</p>
+                    <a href="{{ url_for('courses', category=category.slug) }}" class="btn btn-sm btn-outline-primary">
+                        Jelajahi
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container-fluid">
+        <div class="mb-5">
+            <h2 class="mb-2">Mengapa Memilih Akademi Data BPS?</h2>
+            <p class="text-muted">Kami menyediakan pengalaman belajar terbaik untuk kesuksesan Anda</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div style="font-size: 2.5rem; color: #0d6efd; margin-bottom: 1rem;">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h5>Video Berkualitas Tinggi</h5>
+                    <p class="text-muted">Pelajari dari video tutorial profesional yang mudah dipahami</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div style="font-size: 2.5rem; color: #0d6efd; margin-bottom: 1rem;">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <h5>Sertifikat Resmi</h5>
+                    <p class="text-muted">Dapatkan sertifikat yang diakui industri setelah menyelesaikan kursus</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div style="font-size: 2.5rem; color: #0d6efd; margin-bottom: 1rem;">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h5>Komunitas Aktif</h5>
+                    <p class="text-muted">Bergabung dengan ribuan pelajar dan instruktur di forum kami</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div style="font-size: 2.5rem; color: #0d6efd; margin-bottom: 1rem;">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h5>Progress Tracking</h5>
+                    <p class="text-muted">Pantau kemajuan belajar Anda dengan dashboard interaktif</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div style="font-size: 2.5rem; color: #0d6efd; margin-bottom: 1rem;">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h5>Gamifikasi</h5>
+                    <p class="text-muted">Kumpulkan badge dan badges dengan menyelesaikan tantangan</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div style="font-size: 2.5rem; color: #0d6efd; margin-bottom: 1rem;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h5>Belajar Kapan Saja</h5>
+                    <p class="text-muted">Akses materi pembelajaran 24/7 dari perangkat apa pun</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-primary text-white">
+    <div class="container-fluid text-center">
+        <h2 class="mb-4">Siap untuk Memulai Perjalanan Belajar Anda?</h2>
+        <p class="mb-4 fs-5">Daftar sekarang dan dapatkan akses ke semua kursus kami</p>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">
+            <i class="fas fa-rocket me-2"></i>Daftar Sekarang
+        </a>
+        {% else %}
+        <a href="{{ url_for('courses') }}" class="btn btn-light btn-lg">
+            <i class="fas fa-book me-2"></i>Lihat Kursus
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

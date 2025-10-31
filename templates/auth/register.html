@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftar - Akademi Data BPS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg" style="border-radius: 1rem;">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h2 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Pendaftaran
+                    </h2>
+                    <p class="mb-0 mt-2 opacity-75">Bergabunglah dengan ribuan pelajar kami</p>
+                </div>
+                <div class="card-body p-5">
+                    <form method="POST" novalidate>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Nama Lengkap</label>
+                            <input type="text" class="form-control form-control-lg" id="name" name="name"
+                                   placeholder="Masukkan nama lengkap" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control form-control-lg" id="username" name="username"
+                                   placeholder="Pilih username unik" required>
+                            <small class="text-muted">3-50 karakter, hanya huruf, angka, dan underscore</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control form-control-lg" id="email" name="email"
+                                   placeholder="Masukkan email aktif" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control form-control-lg" id="password" name="password"
+                                   placeholder="Buat password yang kuat" required>
+                            <small class="text-muted">Minimal 8 karakter dengan kombinasi huruf, angka, dan simbol</small>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                Saya setuju dengan <a href="#" class="text-primary">Ketentuan Layanan</a> dan
+                                <a href="#" class="text-primary">Kebijakan Privasi</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-user-plus me-2"></i>Daftar Sekarang
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <p class="text-center text-muted mb-0">
+                        Sudah memiliki akun?
+                        <a href="{{ url_for('login') }}" class="text-primary fw-bold">Login di sini</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

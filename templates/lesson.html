@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} - Akademi Data BPS{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="background-color: #f8f9fa;">
+    <div class="row g-4">
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <!-- Video/Content Area -->
+            <div class="card" style="border-radius: 1rem;">
+                <div style="background: linear-gradient(135deg, #0d6efd 0%, #0550b8 100%); height: 400px; display: flex; align-items: center; justify-content: center; color: white; border-radius: 1rem 1rem 0 0;">
+                    {% if lesson.content_type == 'video' %}
+                        <div class="text-center">
+                            <i class="fas fa-play-circle" style="font-size: 5rem; margin-bottom: 1rem;"></i>
+                            <p class="mb-0">{{ lesson.title }}</p>
+                            {% if lesson.duration_minutes %}
+                            <small>Durasi: {{ lesson.duration_minutes }} menit</small>
+                            {% endif %}
+                        </div>
+                    {% elif lesson.content_type == 'reading' %}
+                        <div class="text-center">
+                            <i class="fas fa-book" style="font-size: 5rem; margin-bottom: 1rem;"></i>
+                            <p>Materi Bacaan</p>
+                        </div>
+                    {% elif lesson.content_type == 'quiz' %}
+                        <div class="text-center">
+                            <i class="fas fa-clipboard-list" style="font-size: 5rem; margin-bottom: 1rem;"></i>
+                            <p>Kuis</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="card-body p-4">
+                    <h2 class="mb-3">{{ lesson.title }}</h2>
+
+                    {% if lesson.description %}
+                    <p class="text-muted mb-4">{{ lesson.description }}</p>
+                    {% endif %}
+
+                    {% if lesson.content_text %}
+                    <div class="mb-4 p-3 bg-light rounded">
+                        {{ lesson.content_text }}
+                    </div>
+                    {% endif %}
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <div>
+                            {% if lesson_progress.is_completed %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check me-2"></i>Selesai
+                            </span>
+                            {% else %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-hourglass-half me-2"></i>Sedang Berlangsung
+                            </span>
+                            {% endif %}
+                        </div>
+                        <button id="completeLessonBtn" class="btn btn-primary" data-lesson-id="{{ lesson.id }}">
+                            <i class="fas fa-check me-2"></i>Tandai Selesai
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-3">
+            <!-- Course Progress -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">Progress Kursus</h6>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-3" style="height: 20px;">
+                        <div class="progress-bar" role="progressbar" style="width: {{ lesson_progress.enrollment.progress_percentage }}%"
+                             aria-valuenow="{{ lesson_progress.enrollment.progress_percentage }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ lesson_progress.enrollment.progress_percentage|int }}%
+                        </div>
+                    </div>
+                    <small class="text-muted">Lanjutkan belajar untuk meningkatkan progress</small>
+                </div>
+            </div>
+
+            <!-- Lessons Navigation -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">Daftar Pelajaran</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for l in lessons %}
+                    <a href="{{ url_for('lesson', course_id=course.id, lesson_id=l.id) }}"
+                       class="list-group-item list-group-item-action {% if l.id == lesson.id %}active{% endif %}"
+                       style="padding: 0.75rem 1rem;">
+                        <div class="d-flex align-items-center">
+                            {% if l.id == lesson.id %}
+                                <i class="fas fa-play-circle text-primary me-2"></i>
+                            {% else %}
+                                <i class="fas fa-circle-notch text-muted me-2" style="opacity: 0.5;"></i>
+                            {% endif %}
+                            <small>{{ l.title }}</small>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="mt-4 d-grid gap-2">
+                {% if current_index > 0 %}
+                <a href="{{ url_for('lesson', course_id=course.id, lesson_id=lessons[current_index-1].id) }}"
+                   class="btn btn-outline-primary">
+                    <i class="fas fa-chevron-left me-2"></i>Sebelumnya
+                </a>
+                {% endif %}
+
+                {% if current_index < lessons|length - 1 %}
+                <a href="{{ url_for('lesson', course_id=course.id, lesson_id=lessons[current_index+1].id) }}"
+                   class="btn btn-outline-primary">
+                    Selanjutnya <i class="fas fa-chevron-right ms-2"></i>
+                </a>
+                {% else %}
+                <a href="{{ url_for('course_detail', slug=course.slug) }}" class="btn btn-success">
+                    <i class="fas fa-graduation-cap me-2"></i>Kembali ke Kursus
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

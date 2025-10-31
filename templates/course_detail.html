@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - Akademi Data BPS{% endblock %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, #0d6efd 0%, #0550b8 100%); color: white; padding: 4rem 2rem;">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb breadcrumb-dark">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Beranda</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('courses') }}">Kursus</a></li>
+                        <li class="breadcrumb-item active">{{ course.title }}</li>
+                    </ol>
+                </nav>
+                <h1 class="mb-3">{{ course.title }}</h1>
+                <p class="lead mb-3">{{ course.short_description }}</p>
+                <div>
+                    <span class="badge bg-light text-dark me-2">{{ course.level or 'Pemula' }}</span>
+                    <span class="badge bg-light text-dark me-2">
+                        <i class="fas fa-users me-1"></i>{{ course.total_enrollments }} siswa
+                    </span>
+                    <span class="badge bg-light text-dark">
+                        <i class="fas fa-clock me-1"></i>{{ course.duration_hours }}h
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div style="font-size: 5rem; opacity: 0.3;">
+                    <i class="fas fa-book-open"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid py-5">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Tabs -->
+            <ul class="nav nav-tabs mb-4" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#overview" role="tab" data-bs-toggle="tab">
+                        <i class="fas fa-info-circle me-2"></i>Ringkasan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#lessons" role="tab" data-bs-toggle="tab">
+                        <i class="fas fa-list me-2"></i>Pelajaran ({{ lessons|length }})
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#reviews" role="tab" data-bs-toggle="tab">
+                        <i class="fas fa-star me-2"></i>Reviews ({{ reviews|length }})
+                    </a>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <!-- Overview Tab -->
+                <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                    <h3 class="mb-3">Deskripsi Kursus</h3>
+                    <p>{{ course.description }}</p>
+
+                    <h4 class="mt-5 mb-3">Instruktur</h4>
+                    {% if course.instructor %}
+                    <div class="card p-3">
+                        <div class="d-flex align-items-center">
+                            <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #0d6efd 0%, #0550b8 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; margin-right: 1rem;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">{{ course.instructor.name }}</h5>
+                                <p class="text-muted mb-0">{{ course.instructor.organization or 'BPS' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Lessons Tab -->
+                <div class="tab-pane fade" id="lessons" role="tabpanel">
+                    <h3 class="mb-3">Daftar Pelajaran</h3>
+                    <div class="list-group">
+                        {% for lesson in lessons %}
+                        <a href="{% if is_enrolled %}{{ url_for('lesson', course_id=course.id, lesson_id=lesson.id) }}{% else %}#{% endif %}"
+                           class="list-group-item list-group-item-action p-3"
+                           {% if not is_enrolled %}data-bs-toggle="modal" data-bs-target="#enrollModal"{% endif %}>
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">
+                                        <i class="fas fa-{% if lesson.content_type == 'video' %}play-circle{% elif lesson.content_type == 'quiz' %}clipboard-list{% else %}book{% endif %} me-2"></i>
+                                        {{ lesson.title }}
+                                    </h6>
+                                    {% if lesson.duration_minutes %}
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>{{ lesson.duration_minutes }} menit
+                                    </small>
+                                    {% endif %}
+                                </div>
+                                {% if lesson.is_preview %}
+                                <span class="badge bg-info">Preview Gratis</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Reviews Tab -->
+                <div class="tab-pane fade" id="reviews" role="tabpanel">
+                    <h3 class="mb-4">Ulasan Kursus</h3>
+
+                    {% if course.average_rating > 0 %}
+                    <div class="card mb-4 p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-3 text-center">
+                                <div style="font-size: 3rem; font-weight: bold; color: #0d6efd;">
+                                    {{ "%.1f"|format(course.average_rating) }}
+                                </div>
+                                <div class="mb-2">
+                                    {% for i in range(5) %}
+                                        {% if i < course.average_rating %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <small class="text-muted">Berdasarkan {{ course.total_reviews }} ulasan</small>
+                            </div>
+                            <div class="col-md-9">
+                                <div class="mb-2 d-flex align-items-center">
+                                    <small class="me-2" style="width: 50px;">5 <i class="fas fa-star text-warning ms-1"></i></small>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar" style="width: 70%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2 d-flex align-items-center">
+                                    <small class="me-2" style="width: 50px;">4 <i class="fas fa-star text-warning ms-1"></i></small>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar" style="width: 20%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2 d-flex align-items-center">
+                                    <small class="me-2" style="width: 50px;">3 <i class="fas fa-star text-warning ms-1"></i></small>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar" style="width: 5%"></div>
+                                    </div>
+                                </div>
+                                <div class="mb-2 d-flex align-items-center">
+                                    <small class="me-2" style="width: 50px;">2 <i class="fas fa-star text-warning ms-1"></i></small>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar" style="width: 3%"></div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <small class="me-2" style="width: 50px;">1 <i class="fas fa-star text-warning ms-1"></i></small>
+                                    <div class="progress flex-grow-1" style="height: 8px;">
+                                        <div class="progress-bar" style="width: 2%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <h5 class="mb-3">Ulasan Siswa</h5>
+                    {% if reviews %}
+                    <div class="list-group">
+                        {% for review in reviews %}
+                        <div class="list-group-item border-0 pb-3 mb-3 border-bottom">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <h6 class="mb-0">{{ review.user.name }}</h6>
+                                    <small class="text-muted">{{ review.created_at.strftime('%d %b %Y') }}</small>
+                                </div>
+                                <div>
+                                    {% for i in range(5) %}
+                                        {% if i < review.rating %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="mb-0">{{ review.comment }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Belum ada ulasan untuk kursus ini</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top: 100px;">
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        {% if course.price > 0 %}
+                            <div style="font-size: 2rem; font-weight: bold; color: #0d6efd; margin-bottom: 1rem;">
+                                Rp {{ "{:,.0f}".format(course.price) }}
+                            </div>
+                        {% else %}
+                            <div style="font-size: 2rem; font-weight: bold; color: #198754; margin-bottom: 1rem;">
+                                GRATIS
+                            </div>
+                        {% endif %}
+
+                        {% if is_enrolled %}
+                            <a href="{{ url_for('course_detail', slug=course.slug) }}" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-graduation-cap me-2"></i>Lanjutkan Belajar
+                            </a>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('enroll_course', course_id=course.id) }}">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-plus-circle me-2"></i>Daftar Kursus
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <h6 class="mb-3"><i class="fas fa-check-circle text-success me-2"></i>Apa yang akan Anda pelajari:</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Konsep dasar data science</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Python untuk data analysis</li>
+                            <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Machine learning basics</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Proyek praktis nyata</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h6 class="mb-3">
+                            <i class="fas fa-info-circle text-primary me-2"></i>Informasi Kursus
+                        </h6>
+                        <div class="mb-2">
+                            <small class="text-muted">Tingkat Kesulitan</small>
+                            <p class="mb-0"><strong>{{ course.level or 'Pemula' }}</strong></p>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">Durasi</small>
+                            <p class="mb-0"><strong>{{ course.duration_hours }} jam</strong></p>
+                        </div>
+                        <div>
+                            <small class="text-muted">Jumlah Pelajaran</small>
+                            <p class="mb-0"><strong>{{ lessons|length }} pelajaran</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enroll Modal -->
+<div class="modal fade" id="enrollModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Daftar Kursus</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Silakan login untuk mendaftar kursus ini.</p>
+            </div>
+            <div class="modal-footer">
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline-primary">Daftar</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

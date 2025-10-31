@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error - Akademi Data BPS{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div style="font-size: 8rem; color: #dc3545; margin-bottom: 1rem;">
+        <i class="fas fa-server"></i>
+    </div>
+    <h1 class="mb-3">500 - Internal Server Error</h1>
+    <p class="lead text-muted mb-5">Terjadi kesalahan pada server kami. Tim kami telah diberitahu dan sedang menangani masalah ini.</p>
+    <div class="d-flex gap-2 justify-content-center">
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-home me-2"></i>Kembali ke Beranda
+        </a>
+        <a href="{{ url_for('contact') }}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-envelope me-2"></i>Laporkan Masalah
+        </a>
+    </div>
+</div>
+{% endblock %}
